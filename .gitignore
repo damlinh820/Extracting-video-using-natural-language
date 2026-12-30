@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Environment & local DB/data
+.env
+*.db
+*.db-shm
+*.db-wal
+*.pt
+*.onnx
+
+data/uploads/*
+!data/uploads/.gitkeep
+data/db/*
+!data/db/.gitkeep
+data/outputs/*
+!data/outputs/.gitkeep
+data/models/*
+!data/models/.gitkeep
+
+# Generated large test artifacts if any
+tests/fixtures/*.mp4
+tests/fixtures/*.csv
+!tests/fixtures/.gitkeep
+
+# External downloaded datasets and archives
+data_dl/
+*.zip

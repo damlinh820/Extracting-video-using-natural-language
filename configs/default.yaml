@@ -1,0 +1,16 @@
+model_path: "data/models/yolo11n.pt"
+tracker_config: "bytetrack.yaml"
+conf: 0.25
+device: "auto"
+frame_stride: 1
+allowed_classes:
+  - person
+  - bicycle
+  - car
+  - motorcycle
+  - bus
+  - truck
+clip_padding_ms: 3000
+max_upload_bytes: 524288000
+batch_insert_size: 500
+progress_update_interval_frames: 15

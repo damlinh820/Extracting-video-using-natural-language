@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo Cáo So Sánh Bộ Dữ Liệu &amp; Phương Pháp Nhận Diện Hành Động Trong Video Camera</title>
+<style>
+:root {
+  --bg: #07111d;
+  --bg2: #0c1b2c;
+  --panel: #102438;
+  --panel2: #142c44;
+  --line: #244564;
+  --ink: #eef6ff;
+  --muted: #9eb7cf;
+  --cyan: #57d9e8;
+  --mint: #6be5aa;
+  --amber: #ffd166;
+  --rose: #ff8e99;
+  --violet: #a89bff;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Inter, Arial, sans-serif;
+  background: radial-gradient(ellipse 80% 50% at 95% -5%, #123b5a 0%, transparent 65%), var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: #06101b;
+  border-right: 1px solid var(--line);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.brand { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); font-weight: 800; }
+.brand-title { font-size: 18px; font-weight: 800; margin: 4px 0 6px; line-height: 1.3; }
+.brand-sub { font-size: 12.5px; color: var(--muted); margin: 0; }
+.nav { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.nav a {
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: .16s;
+}
+.nav a:hover, .nav a.active {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.btn-print {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: #133552;
+  color: var(--ink);
+  border: 1px solid #35678e;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-print:hover { background: #1c4c74; }
+
+/* Main content */
+.main { flex: 1; padding: 32px clamp(18px, 4vw, 52px) 64px; max-width: 1380px; margin: 0 auto; width: 100%; }
+.hero {
+  background: linear-gradient(145deg, #112a42, #0a1b2d);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px 30px;
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+.tag { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); font-weight: 800; }
+h1 { font-size: clamp(26px, 3vw, 38px); line-height: 1.18; margin: 10px 0 12px; letter-spacing: -0.6px; }
+h2 { font-size: clamp(21px, 2.2vw, 27px); margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--ink); }
+h3 { font-size: 18px; margin: 0 0 10px; color: var(--mint); }
+h4 { font-size: 15.5px; margin: 0 0 8px; color: var(--cyan); }
+p.lead { color: var(--muted); font-size: 15.5px; margin: 0 0 16px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+.kpi {
+  background: #0b1d2e;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 15px 16px;
+}
+.kpi .val { font-size: 26px; font-weight: 900; color: var(--cyan); }
+.kpi .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.card {
+  background: linear-gradient(155deg, var(--panel2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.card p, .card li { font-size: 14px; color: var(--muted); margin: 6px 0; }
+.card ul { padding-left: 18px; margin: 8px 0; }
+
+.callout {
+  border-left: 4px solid var(--mint);
+  background: #0c2638;
+  padding: 14px 18px;
+  border-radius: 0 10px 10px 0;
+  margin: 16px 0;
+  font-size: 14.5px;
+  color: #dcebf8;
+}
+.callout.warn { border-left-color: var(--amber); background: #201e12; }
+
+/* Filter toolbar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.toolbar input, .toolbar select {
+  background: #071422;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+}
+.toolbar input { flex: 1; min-width: 220px; }
+.pill-btn {
+  background: #0e2438;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pill-btn.active { background: #144464; color: var(--cyan); border-color: var(--cyan); }
+.count-badge { font-size: 12.5px; color: var(--mint); font-weight: 700; margin-left: auto; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  background: #13304b;
+  color: var(--cyan);
+  text-align: left;
+  padding: 11px 12px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #1b3650;
+  color: #d7e7f5;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #0d2135; }
+tr:hover td { background: #132c45; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.b-yes { background: #103a32; color: var(--mint); border-color: #247c67; }
+.b-part { background: #362e14; color: var(--amber); border-color: #7c6623; }
+.b-no { background: #2c1824; color: var(--rose); border-color: #6b2b43; }
+.b-grp { background: #11304b; color: var(--cyan); border-color: #2c6694; }
+
+/* Tabs for groups A-G & J */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tab-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #164b6f, #113652);
+  color: var(--ink);
+  border-color: var(--cyan);
+}
+.group-panel { display: none; }
+.group-panel.active { display: block; }
+
+.why-box {
+  background: linear-gradient(135deg, #0d2d3b, #0c2135);
+  border: 1px solid #286a7b;
+  border-radius: 13px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.why-box h3 { color: var(--cyan); margin-bottom: 8px; }
+.why-box ul { margin: 6px 0; padding-left: 18px; }
+.why-box li { font-size: 14px; color: #dbeaf7; margin: 5px 0; }
+
+/* Architecture flow diagram */
+.method-card {
+  background: #0b1c2d;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.method-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.method-title { font-size: 16.5px; font-weight: 800; color: var(--ink); }
+.sota-pill {
+  background: #103830;
+  color: var(--mint);
+  border: 1px solid #28856c;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+.node {
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: #132a40;
+  color: var(--ink);
+}
+.node.data { background: #17273c; border-color: #46658b; color: #cce3ff; }
+.node.frozen { background: #102a46; border-color: #3678b5; color: #8ecbff; }
+.node.train { background: #10352d; border-color: #2f9977; color: #96f2c7; }
+.node.other { background: #2c243f; border-color: #6b57a8; color: #d3caff; }
+.node.loss { background: #362712; border-color: #a67628; color: #ffe094; }
+.arr { color: var(--cyan); font-weight: 900; font-size: 15px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+.pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.pros, .cons { background: #081523; border-radius: 9px; padding: 10px 13px; border: 1px solid #1b3650; font-size: 13px; color: var(--muted); }
+.pros b { color: var(--mint); }
+.cons b { color: var(--amber); }
+
+@media (max-width: 980px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+  .kpi-grid, .grid-4, .grid-3, .grid-2, .pros-cons { grid-template-columns: 1fr; }
+}
+@media print {
+  .sidebar, .toolbar, .tabs { display: none !important; }
+  .group-panel { display: block !important; page-break-inside: avoid; }
+  body { background: #07111d; color: #eef6ff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div>
+      <div class="brand">Topic 1.3 · Smart-City Camera</div>
+      <div class="brand-title">So sánh Dữ liệu &amp; Phương pháp Hành động</div>
+      <p class="brand-sub">Tổng hợp từ 78 slides <i>Topic_3</i> · 20+1 bộ dữ liệu · 25+ kiến trúc mô hình.</p>
+    </div>
+    <nav class="nav">
+      <a href="#sec-overview">1. Bối cảnh &amp; 8 bài toán</a>
+      <a href="#sec-datasets">2. Bảng so sánh 21 bộ dữ liệu</a>
+      <a href="#sec-matrix">3. Ma trận 7 tiêu chí Smart-City</a>
+      <a href="#sec-methods">4. Phương pháp &amp; Lý do chọn (A–G, J)</a>
+      <a href="#sec-patterns">5. 6 Quy luật &amp; 6 Khoảng trống</a>
+      <a href="#sec-decision">6. Chốt dữ liệu &amp; Baseline</a>
+      <a href="#sec-refs">7. Nguồn trích dẫn arXiv</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div>Ký hiệu <code>‡</code>: nguồn thứ cấp / tóm tắt (không đọc trực tiếp PDF).</div>
+      <button class="btn-print" onclick="window.print()">In / Lưu PDF báo cáo</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero" id="sec-overview">
+      <div class="tag">Literature Review · Camera Video Action &amp; Retrieval</div>
+      <h1>So sánh các bộ dữ liệu, phương pháp nhận diện hành động &amp; lý do lựa chọn trên video camera</h1>
+      <p class="lead">Tài liệu trình bày tương tác tổng hợp toàn bộ <b>20 bộ dữ liệu cốt lõi</b> (Slide 5–6), tập tạo nhãn tự động <b>TimeLens2-93K</b> (Slide 72), <b>7 benchmark Temporal Grounding</b> (Slide 69) và các kiến trúc mô hình dẫn đầu trên từng bộ dữ liệu.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">20 + 1</div><div class="lbl">Bộ dữ liệu cốt lõi + TimeLens2-93K (kèm 7 benchmark phần J)</div></div>
+        <div class="kpi"><div class="val">240,000 h</div><div class="lbl">Video/ngày ở 10,000 camera (~864M vector/ngày nếu 1 vec/s)</div></div>
+        <div class="kpi"><div class="val">40 cam</div><div class="lbl">Giới hạn lớn nhất của bộ dữ liệu có ngôn ngữ (CityFlow-NL)</div></div>
+        <div class="kpi"><div class="val">4.66%</div><div class="lbl">R@1@0.5 cao nhất trên CCTV thật UCA (MMN vs 48.59% web)</div></div>
+      </div>
+
+      <div class="callout warn" style="margin-top:18px;margin-bottom:0">
+        <b>Thách thức ở 10,000 camera (Slide 3):</b> Lưu 1 vector/track giảm 1–2 bậc độ lớn dung lượng so với 1 vector/giây (55 GB–0.86 TB/ngày). Một VLM như <code>TimeLens2</code> (tối đa 2,048 frames ≈ 34 phút @ 1 fps) cần ~422,000 lượt chạy cho 1 ngày của 10,000 cam — bắt buộc phải đi theo kiến trúc <b>Lọc rẻ (track/đồ thị cam) → Re-rank → VLM xác minh</b>.
+      </div>
+    </header>
+
+    <!-- 8 problems -->
+    <section>
+      <h2>1. Tám bài toán nhận diện &amp; tìm kiếm hành động trên camera (Slide 2)</h2>
+      <div class="grid-4">
+        <div class="card"><h4>1 · Tìm người theo mô tả</h4><p><i>“Bé trai áo vàng gần chợ”</i></p><p><span class="badge b-yes">76.93 R@1</span> ROGLE (CUHK-PEDES), <span class="badge b-yes">66.90</span> RaSa (RSTPReid)</p></div>
+        <div class="card"><h4>2 · Tìm xe theo mô tả</h4><p><i>“Xe tải trắng rẽ trái ngã tư”</i></p><p><span class="badge b-yes">0.8263 MRR‡</span> HCMIU (CityFlow-NL, chỉ ô tô)</p></div>
+        <div class="card"><h4>3 · Tìm thời điểm sự kiện</h4><p><i>“Ai trèo qua hàng rào lúc nào?”</i></p><p><span class="badge b-yes">70.2 mIoU</span> TimeLens2 web · <span class="badge b-no">4.66 R@1</span> MMN trên UCA</p></div>
+        <div class="card"><h4>4 · Theo dõi liên camera</h4><p><i>“Người này đi đâu sau khi rời cổng?”</i></p><p><span class="badge b-yes">80.6%</span> ARGOS w/ tools (11.4% w/o) · MTMMC IDF1 <span class="badge b-part">43.5</span></p></div>
+        <div class="card"><h4>5 · Hỏi đáp điều tra</h4><p><i>“Ai để lại túi và lúc mấy giờ?”</i></p><p><span class="badge b-part">66.0% acc · 13.6 IoU</span> ForeSea (ForeSeaQA)</p></div>
+        <div class="card"><h4>6 · Đếm &amp; xếp hạng</h4><p><i>“Bao nhiêu xe tải qua cầu giờ cao điểm?”</i></p><p>Hệ thống truy vấn: <code>BlazeIt</code>, <code>Lava</code>, <code>VOCAL-UDF‡</code></p></div>
+        <div class="card"><h4>7 · Cảnh báo bất thường</h4><p><i>“Báo khi có người nằm trên đường”</i></p><p><span class="badge b-yes">90.33 AUC</span> π-VAD (UCF-Crime) — chưa hỗ trợ free-text trực tiếp</p></div>
+        <div class="card"><h4>8 · Mô tả &amp; tóm tắt</h4><p><i>“Tóm tắt sự việc cổng trường tối qua”</i></p><p><span class="badge b-part">25.29 CIDEr</span> SwinBERT (UCA) · <span class="badge b-part">33.43</span> CityLLaVA (WTS)</p></div>
+      </div>
+    </section>
+
+    <!-- Interactive Table -->
+    <section id="sec-datasets">
+      <h2>2. Bảng so sánh tương tác 21 bộ dữ liệu</h2>
+      <p class="lead">Tìm kiếm theo tên, tác vụ, arXiv hoặc lọc nhanh theo nhóm (A–G, J) và đặc tính camera. Lưu ý: không so sánh chéo các metric khác nhau (<code>R@1</code>, <code>AUC</code>, <code>AP</code>, <code>mIoU</code>, <code>MRR</code>).</p>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Tìm nhanh (vd: UCA, TimeLens2, multi-camera, pose, GPT-4, 2309)...">
+        <select id="groupSelect">
+          <option value="ALL">Tất cả nhóm (21 bộ)</option>
+          <option value="A">Nhóm A · Video giám sát &amp; Ngôn ngữ</option>
+          <option value="B">Nhóm B · Hỏi đáp giao thông ven đường</option>
+          <option value="C">Nhóm C · Mô tả an toàn giao thông</option>
+          <option value="D">Nhóm D · Hiểu bất thường bằng ngôn ngữ</option>
+          <option value="E">Nhóm E · Phát hiện bất thường giám sát yếu</option>
+          <option value="F">Nhóm F · Tìm người theo mô tả</option>
+          <option value="G">Nhóm G · Phương tiện, đa cam &amp; Forensic</option>
+          <option value="J">Nhóm J · Temporal grounding (TimeLens2-93K)</option>
+        </select>
+        <button class="pill-btn" data-filter="cctv">CCTV cố định thật</button>
+        <button class="pill-btn" data-filter="multicam">Đa camera</button>
+        <button class="pill-btn" data-filter="moment">Có mốc thời gian moment</button>
+        <span class="count-badge" id="rowCount">Hiển thị 21 / 21</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="datasetTable">
+          <thead>
+            <tr>
+              <th>Bộ dữ liệu</th>
+              <th>Nhóm</th>
+              <th>Góc nhìn &amp; Nguồn</th>
+              <th>Quy mô</th>
+              <th>Nhãn ngôn ngữ &amp; Cách tạo</th>
+              <th>Định vị / Split</th>
+              <th>SOTA &amp; Tham chiếu</th>
+              <th>Hạn chế cốt lõi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Matrix -->
+    <section id="sec-matrix">
+      <h2>3. Ma trận 7 tiêu chí Smart-City Camera Search</h2>
+      <div class="callout">
+        <b>Kết luận khoảng trống giao nhau (Slide 76):</b> Không có bất kỳ bộ dữ liệu nào trong 20+1 bộ hội tụ đủ: <i>CCTV cố định thật + Đa camera + Free-text tự nhiên + Đánh giá định vị mức moment</i>. 4/9 bộ video-language (<code>UCA</code>, <code>UCVL</code>, <code>VAD-Instruct50k</code>, <code>ForeSeaQA</code>) đều dùng lại video của <code>UCF-Crime</code>; 0 bộ ghi hình ở Việt Nam hay có Tiếng Việt.
+      </div>
+      <div class="table-wrap">
+        <table id="matrixTable">
+          <thead>
+            <tr>
+              <th>Bộ dữ liệu</th>
+              <th>CCTV cố định thật</th>
+              <th>Đa camera</th>
+              <th>Ngôn ngữ tự do</th>
+              <th>Nhãn thủ công</th>
+              <th>Mốc thời gian moment</th>
+              <th>Tọa độ / Track</th>
+              <th>Tiếng Việt</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Methods & Why Choose -->
+    <section id="sec-methods">
+      <h2>4. Phương pháp xử lý hành động &amp; Lý do chọn từng bộ dữ liệu</h2>
+      <div class="legend">
+        <span><i class="dot" style="background:#46658b"></i>Data / Input</span>
+        <span><i class="dot" style="background:#3678b5"></i>Frozen Model</span>
+        <span><i class="dot" style="background:#2f9977"></i>Trained Here</span>
+        <span><i class="dot" style="background:#6b57a8"></i>Other Module</span>
+        <span><i class="dot" style="background:#a67628"></i>Loss / Output</span>
+      </div>
+      <div class="tabs" id="groupTabs">
+        <button class="tab-btn active" data-tab="A">A · UCA &amp; UCVL</button>
+        <button class="tab-btn" data-tab="B">B · TUMTraf &amp; SUTD</button>
+        <button class="tab-btn" data-tab="C">C · WTS</button>
+        <button class="tab-btn" data-tab="D">D · HAWK, CUVA, VAD-Instruct50k</button>
+        <button class="tab-btn" data-tab="E">E · UCF-Crime &amp; XD-Violence</button>
+        <button class="tab-btn" data-tab="F">F · Text-to-Person (5 bộ)</button>
+        <button class="tab-btn" data-tab="G">G · CityFlow, MTMMC, ARGOS, ForeSea, MEVA</button>
+        <button class="tab-btn" data-tab="J">J · TimeLens2-93K &amp; 7 Benchmarks</button>
+        <button class="tab-btn" data-tab="ALL_TABS">Hiện tất cả</button>
+      </div>
+      <div id="methodPanels"></div>
+    </section>
+
+    <!-- 6 Patterns & 6 Gaps -->
+    <section id="sec-patterns">
+      <h2>5. Sáu quy luật thiết kế phương pháp &amp; Sáu khoảng trống dữ liệu (Slides 75–77)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>6 Quy luật xuyên suốt các phương pháp (Slide 75)</h3>
+          <ul>
+            <li><b>1. Backbone đóng băng, phần train rất nhẹ:</b> <code>Tem-adapter</code> chỉ train 3.62M tham số trên CLIP; <code>VadCLIP</code>, <code>HAWK</code>, <code>Holmes-VAD</code>, <code>VADER</code> giữ nguyên backbone lớn, chỉ học adapter/projector/LoRA.</li>
+            <li><b>2. Chọn đúng frame đầu vào quyết định kết quả:</b> Sampler của <code>Holmes-VAD</code> nâng AP từ <code>67.25 → 90.67</code> (tốc độ <code>32.82s → 4.24s</code>); <code>CAES</code> của <code>VADER</code> vượt uniform sampling (<code>0.668</code> vs <code>0.594</code>); crop của <code>CityLLaVA</code> (<code>34.12</code> vs <code>32.72</code>).</li>
+            <li><b>3. Mô-đun phụ chỉ chạy lúc train:</b> 5 teacher của <code>π-VAD</code>, <code>IRR</code> của <code>IRRA</code>, decoder của <code>CFAM</code> và <code>SG-NM</code> của <code>DSANet</code> đều bỏ khi test để không tăng độ trễ.</li>
+            <li><b>4. Fine-tune đúng domain thắng kích thước mô hình:</b> <code>LLaVA-OneVision 7B FT</code> thắng <code>InternVL2 40B</code> trên UCVL (<code>63.8</code> vs <code>57.8</code>); <code>TUMTraffic-Qwen 7B</code> đạt <code>81.95%</code> vs <code>56.36%</code>; <code>TimeLens2-4B</code> thắng model <code>397B</code>.</li>
+            <li><b>5. Công cụ &amp; chỉ mục quanh LLM:</b> <code>ARGOS</code> đạt <code>80.6%</code> nhờ tools (<code>11.4%</code> nếu thiếu); <code>ForeSea</code> lấy Top-3 clip theo track giúp nhanh hơn và chính xác hơn trên ảnh+chữ.</li>
+            <li><b>6. Cẩn trọng với ngôn ngữ do LLM sinh:</b> <code>HAWK</code>, <code>VAD-Instruct50k</code>, <code>UCVL</code>, <code>PAB</code>, <code>TimeLens2-93K</code> đều train/test trên văn bản sinh tự động — dễ bị ảo giác hoặc bắt chước văn phong generator.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>6 Khoảng trống &amp; Kiểm toán số liệu (Slides 76–77)</h3>
+          <ul>
+            <li><b>Khan hiếm CCTV có ngôn ngữ:</b> 4/9 bộ video-language tái sử dụng <code>UCF-Crime</code>; chỉ <code>TUMTraf</code> và <code>WTS</code> tự quay mới.</li>
+            <li><b>Đa camera và ngôn ngữ không gặp nhau:</b> <code>MEVA</code> (38 cam) &amp; <code>MTMMC</code> (16 cam) không có text; <code>CityFlow-NL</code> chỉ có 1 dòng ngắn cho xe.</li>
+            <li><b>Quy mô &amp; định vị yếu:</b> Bộ free-text CCTV lớn nhất (<code>UCA</code>) mới đạt 121.9h và R@1@0.5 chỉ <code>4.66</code>; <code>Class mAP</code> trên <code>UCF-Crime</code> &lt; 14%; <code>ForeSeaQA</code> tIoU chỉ <code>13.6</code>.</li>
+            <li><b>Metric còn mềm:</b> N-gram overlap trên caption 58 từ (<code>WTS</code>), LLM judge (<code>UCVL</code>, <code>CUVA</code>), BLEU trên text GPT-4 (<code>HAWK</code>).</li>
+            <li><b>Nguồn <code>‡</code> chưa đọc trực tiếp PDF:</b> <code>TrafficInternVL</code>, <code>MLVR</code>, <code>HCMIU</code>, <code>GlanceVAD</code>, <code>TUMTraffic-Qwen</code> stage 2, phần ablation/hạn chế của <code>HAWK</code> &amp; <code>VADER</code>.</li>
+            <li><b>Mâu thuẫn nội tại của bài báo gốc (theo bảng chính):</b> <code>UCVL</code> (1,699 vs 1,829 video), <code>TUMTraf</code> (85k vs 87.3k câu hỏi), <code>CUVA</code> (10 vs 11 kịch bản), <code>VadCLIP</code> (82.08 text vs 88.02 bảng), <code>LEC-VAD</code> (22.68 vs 23.68).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Decision Table -->
+    <section id="sec-decision">
+      <h2>6. Quyết định chốt cứng bộ dữ liệu &amp; Khung lựa chọn cho Bước 2</h2>
+      <p class="lead">Chốt 2 bộ dữ liệu chính phù hợp trực tiếp với nền tảng MVP 1 hiện có (<code>YOLO + ByteTrack → SQLite</code>) và dữ liệu <code>UCF-Crime Part 1</code> đang có tại <code>data_dl/Anomaly-Videos-Part-1</code>.</p>
+
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card" style="border-color:#2f9977">
+          <div class="tag" style="color:var(--mint)">Chốt cứng #1 · Trục CCTV An ninh &amp; Hành động</div>
+          <h3 style="margin-top:6px">UCA trên nền video UCF-Crime</h3>
+          <p><code>arXiv:2309.13925</code> &amp; <code>1801.04264</code> · 1,854 video CCTV thật (121.9h), 23,542 câu free-text mốc 0.1s.</p>
+          <ul>
+            <li><b>100% CCTV thật:</b> Không bị lệch miền như phim/web (<code>XD-Violence</code>, <code>CUVA</code>) hay diễn tập (<code>WTS</code>, <code>MEVA</code>).</li>
+            <li><b>Duy nhất có câu tự do + mốc thời gian 0.1s:</b> Đánh giá chuẩn bài toán tìm khoảnh khắc hành động (hiện <code>MMN</code> chỉ đạt <code>4.66</code> R@1, <code>LEC-VAD</code> Class mAP <code>13.56</code>).</li>
+            <li><b>Sẵn sàng triển khai:</b> Part 1 (<i>Abuse, Arrest, Arson, Assault</i>, 6.27 GB) đã có sẵn trong <code>data_dl/</code>; dùng chung video với <code>ForeSeaQA</code>.</li>
+            <li><b>Baseline chốt:</b> <code>LEC-VAD</code> (định vị lớp) + kiểm thử <code>TimeLens2-4B</code> trên <code>UCA</code>.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:#3678b5">
+          <div class="tag">Chốt cứng #2 · Trục Camera cố định &amp; Định vị đối tượng</div>
+          <h3 style="margin-top:6px;color:var(--cyan)">TUMTraf VideoQA (ICML 2025)</h3>
+          <p><code>arXiv:2502.02449</code> · 1,000 video (10s–2m) camera cố định ven đường, 85,000 MCQ + 5,700 grounding.</p>
+          <ul>
+            <li><b>Tránh phụ thuộc 1 nguồn:</b> Là 1 trong 2 bộ video-language quay mới hoàn toàn (2 năm ghi hình thực tế, không lấy từ UCF-Crime).</li>
+            <li><b>Khớp 1-1 schema MVP 1:</b> Tuple <code>(c, f, x, y)</code> ánh xạ thẳng từ bảng <code>track_id, timestamp_ms, bbox_xyxy</code> trong SQLite.</li>
+            <li><b>Đa nhiệm trên 1 model:</b> Hỗ trợ cả QA, grounding và caption đối tượng được trỏ.</li>
+            <li><b>Baseline chốt:</b> <code>TUMTraffic-Qwen 7B</code> (MultiRes temporal pooling, <code>81.95%</code> MCQ acc).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn" style="margin-bottom:18px">
+        <b>Lý do loại trừ các nhóm còn lại khỏi tập chính Bước 2:</b>
+        <b>(1) Diễn tập:</b> <code>WTS</code>, <code>MEVA</code> (không có free-text);
+        <b>(2) Nguồn phim/web/YouTube:</b> <code>XD-Violence</code>, <code>CUVA</code>, <code>SUTD-TrafficQA</code>, <code>TimeLens2-93K</code>;
+        <b>(3) Nhãn ngôn ngữ do LLM tự sinh:</b> <code>UCVL</code>, <code>HAWK</code>, <code>VAD-Instruct50k</code> (chỉ dùng phụ trợ train);
+        <b>(4) Chỉ ảnh crop tĩnh:</b> <code>CUHK-PEDES</code>, <code>ICFG-PEDES</code>, <code>RSTPReid</code>, <code>UFine6926</code>, <code>PAB</code>;
+        <b>(5) Đa camera (<code>CityFlow-NL</code>, <code>MTMMC</code>, <code>ARGOS</code>):</b> để dành cho giai đoạn mở rộng MVP 3/4.
+      </div>
+
+      <h3 style="margin:18px 0 10px">Bảng ánh xạ mở rộng theo từng mục tiêu bài toán</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bài toán mục tiêu</th>
+              <th>Bộ dữ liệu nên chọn</th>
+              <th>Tại sao chọn bộ dữ liệu này?</th>
+              <th>Phương pháp baseline đề xuất</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Định vị khoảnh khắc theo câu mô tả tự do trên CCTV</b></td>
+              <td><b>UCA</b> (eval) + Pipeline <b>TimeLens2-93K</b> (sinh pseudo-label trên CCTV chưa gán nhãn)</td>
+              <td><code>UCA</code> là bộ duy nhất có câu free-text gắn mốc 0.1s trên CCTV thật (trùng footage <code>UCF-Crime</code> trong <code>data_dl</code>).</td>
+              <td><b>TimeLens2-4B</b> (chỉ kém 8B 0.3 mIoU) test zero-shot &amp; fine-tune trên UCA; bổ sung negative queries <i>“không xuất hiện”</i>.</td>
+            </tr>
+            <tr>
+              <td><b>Hỏi đáp điều tra (ảnh đối tượng + câu hỏi → đoạn video)</b></td>
+              <td><b>ForeSeaQA</b></td>
+              <td>Sát nhất kịch bản vận hành viên (đưa ảnh mục tiêu + hỏi hành động sau đó → trả nhiều time spans trên video CCTV dài).</td>
+              <td><b>ForeSea</b>: tận dụng trực tiếp track từ <code>YOLO + ByteTrack</code> của MVP 1 → embed clip → Top-3 → Video-LLM.</td>
+            </tr>
+            <tr>
+              <td><b>Camera giao thông cố định &amp; trỏ trực tiếp đối tượng</b></td>
+              <td><b>TUMTraf VideoQA</b></td>
+              <td>Quay thật từ camera ven đường cố định suốt 2 năm; định dạng tuple <code>(c, f, x, y)</code> khớp hoàn toàn schema MVP 1.</td>
+              <td><b>TUMTraffic-Qwen 7B</b> (MultiRes temporal pooling, <code>81.95%</code> MCQ acc).</td>
+            </tr>
+            <tr>
+              <td><b>Phát hiện bất thường &amp; định vị theo lớp trên CCTV</b></td>
+              <td><b>UCF-Crime</b> (ưu tiên hơn XD-Violence vì 100% CCTV)</td>
+              <td>Đồng nhất góc quay camera an ninh thật; Part 1 (<i>Abuse, Arrest, Arson, Assault</i>) đã có sẵn trong workspace.</td>
+              <td><b>LEC-VAD</b> (cân bằng nhất &amp; Class mAP cao nhất <code>13.56</code>) hoặc <b>Holmes-VAD</b> nếu cần giải thích bằng LLM.</td>
+            </tr>
+            <tr>
+              <td><b>Tìm người theo ngoại hình &amp; tư thế hành động</b></td>
+              <td><b>CUHK-PEDES / RSTPReid</b> + <b>PAB</b></td>
+              <td><code>RSTPReid</code> có 15 cam; <code>PAB</code> bắt buộc phân biệt hành động (ngã vs nhảy) thay vì chỉ màu quần áo.</td>
+              <td><b>RDE</b> (baseline chính, peer-reviewed, test 2 cosine) kết hợp ý tưởng <b>OpenPose + hard-negative cùng người</b> của <b>CMP</b>.</td>
+            </tr>
+            <tr>
+              <td><b>Mở rộng mạng đa camera</b></td>
+              <td><b>MTMMC + ARGOS</b> (người) · <b>CityFlow-NL</b> (xe)</td>
+              <td><code>MTMMC</code> đo giới hạn thực của tracking liên cam (IDF1 <code>43.5</code>); <code>ARGOS</code> chứng minh hiệu quả đồ thị cam (<code>80.6%</code> vs <code>31.0%</code>).</td>
+              <td>Xây đồ thị camera (<code>OVERLAP</code>, <code>TRAVEL</code>) làm bước lọc không-thời gian trước khi chạy VLM/ReID.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- References -->
+    <section id="sec-refs">
+      <h2>7. Danh mục nguồn trích dẫn arXiv (Slide 78)</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Video &amp; Ngôn ngữ</h4>
+          <p><code>UCA</code> 2309.13925 · <code>MMN</code> 2109.04872 · <code>TimeLens2</code> 2607.17423 · <code>UCVL</code> 2502.09325 · <code>TUMTraf VideoQA</code> 2502.02449 · <code>SUTD-TrafficQA</code> 2103.15538 · <code>Tem-adapter</code> 2308.08414 · <code>WTS</code> 2407.15350 · <code>CityLLaVA</code> 2405.03194 · <code>TrafficVLM</code> 2404.09275 · <code>AI City 2024</code> 2404.09432 · <code>AI City 2025</code> 2508.13564 · <code>ForeSea</code> 2603.22872</p>
+        </div>
+        <div class="card">
+          <h4>Bất thường &amp; Hoạt động</h4>
+          <p><code>HAWK</code> 2405.16886 · <code>CUVA</code> 2405.00181 · <code>VADER</code> 2511.07299 · <code>Holmes-VAD</code> 2406.12235 · <code>UCF-Crime</code> 1801.04264 · <code>XD-Violence</code> 2007.04687 · <code>VadCLIP</code> 2308.11681 · <code>π-VAD</code> 2505.13123 · <code>LEC-VAD</code> 2506.13095 · <code>DSANet</code> 2511.10334 · <code>MEVA</code> 2012.00914 · <code>Gabriella</code> 2004.11475 · <code>Argus++</code> 2201.05290</p>
+        </div>
+        <div class="card">
+          <h4>Người, Xe &amp; Đa camera</h4>
+          <p><code>CUHK-PEDES</code> 1702.05729 · <code>IRRA</code> 2303.12501 · <code>RDE</code> 2308.09911 · <code>RaSa</code> 2305.13653 · <code>UFineBench/CFAM</code> 2312.03441 · <code>ROGLE</code> 2606.01825 · <code>PAB/CMP</code> 2411.17776 · <code>CityFlow-NL</code> 2101.04741 · <code>AI City 2023</code> 2304.07500 · <code>MTMMC</code> 2403.20225 · <code>ARGOS</code> 2604.12762 · <code>ICFG-PEDES</code> &amp; <code>RSTPReid</code> (dataset papers)</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DATASETS = [
+  { name:"UCA", grp:"A", arxiv:"CVPR 2024 · 2309.13925", cam:"CCTV thật (UCF-Crime, bỏ 46 clip mờ)", cctv:true, multi:false, moment:true, size:"1,854 video, 121.9 h (110.7 h nhãn)", lang:"23,542 câu free-text (TB 20.15 từ); 10 người gán + 3 duyệt", loc:"Mốc 0.1 s · Split 1,165 / 379 / 310", sota:"MMN 4.66 R@1@0.5 (ActivityNet: 48.59); SwinBERT 25.29 CIDEr", lim:"Video mờ, dài; mọi model grounding <10% R@1", m:["Có","Không","Có","Có","Có","Không","Không"] },
+  { name:"UCVL", grp:"A", arxiv:"2025 · 2502.09325", cam:"CCTV thật (UCF-Crime + mốc UCA)", cctv:true, multi:false, moment:true, size:"1,699 video (abstract ghi 1,829)", lang:"16,990 cặp QA (Qwen2-72B & GPT-4o viết, GPT-4o chấm)", loc:"Mốc từ UCA · Split theo UCA", sota:"LLaVA-OneVision 7B FT: 63.8 tổng (50.5 grounding) > InternVL2 40B (57.8)", lim:"Dùng lại UCF-Crime/UCA; text & chấm điểm bởi LLM; lệch số liệu 1,699 vs 1,829", m:["Có","Không","Có","Không","Có","Không","Không"] },
+  { name:"TUMTraf VideoQA", grp:"B", arxiv:"ICML 2025 · 2502.02449", cam:"Camera cố định ven đường (2 năm)", cctv:true, multi:false, moment:true, size:"1,000 video (10 s – 2 min)", lang:"85,000 MCQ (Table 1: 87.3k) + 2.3k caption + 5.7k grounding", loc:"Tuple (c, f, x, y) · Split 7:3", sota:"TUMTraffic-Qwen 7B: 81.95% MCQ (zero-shot 56.36%), BLEU-4 37.83", lim:"Câu hỏi thời tiết & tai nạn bị loại khỏi điểm tổng hợp", m:["Có","Không","Có","Một phần","Có","Có","Không"] },
+  { name:"SUTD-TrafficQA", grp:"B", arxiv:"CVPR 2021 · 2103.15538", cam:"Hỗn hợp CCTV, dashcam, cầm tay", cctv:false, multi:false, moment:false, size:"10,080 video", lang:"62,535 MCQ (TB 8.6 từ), 6 dạng suy luận nhân-quả", loc:"Video-level · Split 56,460 / 6,075", sota:"Tem-adapter: 46.0% acc (con người 95.43%)", lim:"Không rõ tỷ lệ camera cố định; không có mốc thời gian", m:["Một phần","Không","Có","Có","Không","Không","Không"] },
+  { name:"WTS", grp:"C", arxiv:"ECCV 2024 · 2407.15350", cam:"18 cam trên cao + dashcam + ego 3D gaze (diễn tập) + BDD100K", cctv:false, multi:true, moment:true, size:"1.2k đoạn + 4.9k BDD100K = 49,860 caption", lang:"2 caption/pha (xe + người đi bộ), TB 58.7 từ", loc:"5 pha + bbox · AI City: 810 video", sota:"2024: CityLLaVA 33.43 (TrafficVLM 32.30); 2025: TrafficInternVL‡ 60.04", lim:"Toàn bộ tình huống diễn tập (staged); 2024 vs 2025 không so sánh chéo", m:["Không","Có","Có","Có","Có","Có","Không"] },
+  { name:"HAWK", grp:"D", arxiv:"NeurIPS 2024 · 2405.16886", cam:"Tổng hợp 7 bộ anomaly (UCF, ShanghaiTech, Avenue, Ped1/2, DoTA, UBnormal)", cctv:false, multi:false, moment:false, size:">8,000 video bất thường", lang:"Mô tả + 8,000 QA (GPT-4 viết từ caption clip + duyệt tay)", loc:"Clip/video · Split 90% / 10%", sota:"VADER: 0.324 BLEU-1 (HAWK: 0.270)", lim:"Ground truth do GPT-4 sinh; không định vị thời gian", m:["Một phần","Không","Có","Không","Không","Không","Không"] },
+  { name:"CUVA", grp:"D", arxiv:"CVPR 2024 · 2405.00181", cam:"Video web (Bilibili, YouTube)", cctv:false, multi:false, moment:true, size:"1,000 clip, 32.46 h (TB 117 s)", lang:"What, Why (nguyên nhân/hệ quả), How (>20 người gán ~150h)", loc:"Moment timestamps + đường cong quan trọng", sota:"VADER: 66.30 cause MMEval (A-Guardian 58.92)", lim:"Video web; chấm bằng LLM judge (Video-ChatGPT); 10 vs 11 kịch bản", m:["Không","Không","Có","Có","Có","Không","Không"] },
+  { name:"VAD-Instruct50k", grp:"D", arxiv:"2024 · 2406.12235", cam:"UCF-Crime (810/800) + XD-Violence (1,905/2,032)", cctv:false, multi:false, moment:true, size:"5,547 video train chưa cắt", lang:"51,567 instruction (TB 44.83 từ); 1-frame click + Video-LLM + Llama3-70B", loc:"Pseudo-clip quanh 1 frame click", sota:"Holmes-VAD: 89.51 UCF AUC / 90.67 XD AP (86.0% human rating)", lim:"Ranh giới clip và toàn bộ chữ do mô hình tự sinh từ 1 điểm click", m:["Một phần","Không","Có","Không","Một phần","Không","Không"] },
+  { name:"UCF-Crime", grp:"E", arxiv:"CVPR 2018 · 1801.04264", cam:"100% CCTV thật (YouTube, LiveLeak)", cctv:true, multi:false, moment:false, size:"1,900 video, 128 h (950 abn / 950 norm)", lang:"Không free-text — 13 lớp bất thường + normal", loc:"Train video-level, Test frame-level (1,610 / 290)", sota:"π-VAD 90.33 AUC; LEC-VAD 89.97 AUC & 13.56 Class mAP", lim:"Không có text; Class mAP@0.1:0.5 vẫn dưới 14%", m:["Có","Không","Không","Có","Test","Không","Không"] },
+  { name:"XD-Violence", grp:"E", arxiv:"ECCV 2020 · 2007.04687", cam:"91 phim + YouTube (CCTV, dashcam, thể thao, game) + audio", cctv:false, multi:false, moment:false, size:"4,754 video có audio, 217 h", lang:"Không free-text — 6 lớp bạo lực (1–3 nhãn/video)", loc:"Train video-level, Test frame-level (3,954 / 800)", sota:"LEC-VAD I3D 88.47 AP (35.14 mAP); Holmes-VAD 90.67 AP", lim:"Phần lớn là phim/web video, xa đặc thù CCTV cố định", m:["Một phần","Không","Không","Có","Test","Không","Không"] },
+  { name:"CUHK-PEDES", grp:"F", arxiv:"CVPR 2017 · 1702.05729", cam:"5 bộ ReID ảnh người (crop sẵn)", cctv:false, multi:false, moment:false, size:"40,206 ảnh, 13,003 người", lang:"80,412 mô tả (2/ảnh, TB 23.5 từ), người viết", loc:"Crop sẵn · Split 11,003 / 1,000 / 1,000", sota:"ROGLE 76.93 R@1 (RaSa 76.51, RDE 75.94)", lim:"Chỉ là ảnh crop sẵn, không tìm trên khung hình video", m:["Một phần","Gián tiếp","Có","Có","Không","Crop","Không"] },
+  { name:"ICFG-PEDES", grp:"F", arxiv:"2021 · Dataset paper", cam:"Ảnh crop từ MSMT17", cctv:true, multi:false, moment:false, size:"54,522 ảnh, 4,102 người", lang:"1 mô tả/ảnh (TB 37.2 từ)", loc:"Crop sẵn · Split 3,102 / 1,000", sota:"RDE 67.68 R@1 (ROGLE 66.97, IRRA 63.46)", lim:"Chung nguồn MSMT17 với RSTPReid; không có bối cảnh thời gian", m:["Có","Gián tiếp","Có","Có","Không","Crop","Không"] },
+  { name:"RSTPReid", grp:"F", arxiv:"2021 · Dataset paper", cam:"MSMT17, 15 camera (crop sẵn)", cctv:true, multi:true, moment:false, size:"20,505 ảnh, 4,101 người", lang:"2 mô tả/ảnh (≥ 23 từ)", loc:"Crop sẵn 15 cam · Split 3,701 / 200 / 200", sota:"RaSa 66.90 R@1 (RDE 65.35, ROGLE 65.20)", lim:"Tập test nhỏ (200 người); crop sẵn", m:["Có","Có","Có","Có","Không","Crop","Không"] },
+  { name:"UFine6926", grp:"F", arxiv:"CVPR 2024 · 2312.03441", cam:"Track từ video internet (crop sẵn)", cctv:false, multi:false, moment:false, size:"26,206 ảnh, 6,926 người", lang:"52,412 mô tả siêu chi tiết (2/ảnh, TB 80.8 từ)", loc:"Crop sẵn · Split 4,926 / 2,000", sota:"CFAM (CLIP L/14) 88.51 R@1 (IRRA 83.53)", lim:"Mô tả 80.8 từ dài hơn thực tế vận hành; nguồn internet", m:["Không","Không","Có","Có","Không","Crop","Không"] },
+  { name:"PAB", grp:"F", arxiv:"2024 · 2411.17776", cam:"Train: Diffusion tổng hợp; Test: ảnh thật", cctv:false, multi:false, moment:false, size:"1,013,605 cặp train + 1,978 ảnh test", lang:"Caption hành động + trang phục (Qwen2-VL; test sửa tay)", loc:"989 cặp normal/anomaly test", sota:"CMP 84.93 R@1 (X-VLM 83.47; OOD UCC 55.23)", lim:"100% ảnh train là tổng hợp; không có chuỗi video", m:["Không","Không","Có","Một phần","Không","Crop","Không"] },
+  { name:"CityFlow-NL", grp:"G", arxiv:"2021 · 2101.04741", cam:"40 camera giao thông hiệu chỉnh", cctv:true, multi:true, moment:false, size:"666 xe, 3,028 single-view tracks", lang:"5,289 mô tả từ crowd workers (≥3/track)", loc:"Track đơn cam · 2,498 / 530 (AIC23: 2,155 / 184)", sota:"HCMIU‡ 0.8263 MRR (MLVR‡ 0.8179, baseline 0.0269)", lim:"Câu ngắn, thiếu nhất quán (wagon vs SUV); chỉ tìm xe", m:["Có","Có","Có","Có","Không","Có","Không"] },
+  { name:"MTMMC", grp:"G", arxiv:"CVPR 2024 · 2403.20225", cam:"16 camera RGB + Thermal đồng bộ", cctv:true, multi:true, moment:true, size:"25 kịch bản (~5.5p), 3,669 người, 3.05M frame", lang:"Không có ngôn ngữ (none)", loc:"Multi-camera tracks · 25 kịch bản", sota:"Baseline + thermal: 43.5 IDF1 · 81.7 MOTA (RGB 41.6)", lim:"Không có text; IDF1 43.5 mất ID liên cam quá nửa", m:["Có","Có","Không","Không","Có","Có","Không"] },
+  { name:"ARGOS", grp:"G", arxiv:"2026 · 2604.12762", cam:"Xây trên MTMMC (16 cam) + đồ thị đi bộ", cctv:true, multi:true, moment:true, size:"2,691 tác vụ (Who/Where/When), 1,273 người", lang:"Hội thoại nhân chứng giả lập trên 24 thuộc tính", loc:"14 kịch bản (tối đa 20 lượt)", sota:"ARGOS agent (GPT-5.2) 0.590 TWS Track 3 (88.2% Top-1)", lim:"Đọc bảng thuộc tính có sẵn, không xử lý pixel video", m:["Có","Có","Có","Không","Một phần","Có","Không"] },
+  { name:"ForeSeaQA", grp:"G", arxiv:"2026 · 2603.22872", cam:"CCTV thật (UCF-Crime, TB 353 s, max 2,113 s)", cctv:true, multi:false, moment:true, size:"Tập test UCF-Crime dài", lang:"1,041 MCQ (text hoặc ảnh người + text), 6 subtask", loc:"1 hoặc nhiều đoạn [t1, t2]", sota:"ForeSea: 66.0% acc · 13.6 tIoU (VideoLLaMA3: 64.6 · 13.2)", lim:"Hỏi trên từng video lẻ; temporal IoU còn rất thấp (13.6)", m:["Có","Không","Có","Có","Có","Một phần","Không"] },
+  { name:"MEVA", grp:"G", arxiv:"WACV 2021 · 2012.00914", cam:"38 camera mặt đất (28 FOV) + 2 drone (diễn tập)", cctv:false, multi:true, moment:true, size:"9,303 h thu thập (328 h phát hành, 144 h nhãn)", lang:"Không free-text — 37 nhãn hoạt động + GPS", loc:"22 h public / 122 h ẩn NIST ActEV", sota:"Argus++ 0.1635 nAUDC (cơ sở lạ: 0.3330)", lim:"Diễn tập kịch bản; không free-text; sai số gấp đôi ở nơi lạ", m:["Không","Có","Không","Có","Có","Có","Không"] },
+  { name:"TimeLens2-93K", grp:"J", arxiv:"2026 · 2607.17423", cam:"34,867 video YouTube (15 domain, <1m đến >1h)", cctv:false, multi:false, moment:true, size:"23,793 video, 93,232 queries (12,091 đa đoạn)", lang:"Câu khẳng định do Kimi-K2.5 viết & 2 grounder đồng thuận", loc:"Biên tinh chỉnh ±3 s · SFT + GRPO", sota:"TimeLens2-8B: 48.0 mean mIoU 7 benchmarks (4B: 47.7)", lim:"Bỏ 7/8 nhãn thô; không người kiểm tra; chưa test trên CCTV", m:["Không","Không","Có","Không","Có","Không","Không"] }
+];
+
+const GROUPS_CONTENT = [
+  {
+    id:"A", title:"Nhóm A · Video giám sát & Ngôn ngữ (UCA, UCVL)",
+    why:[
+      "<b>UCA (CVPR 2024):</b> Là bộ dữ liệu <i>duy nhất</i> có 23,542 câu mô tả tự do do con người viết kèm mốc thời gian chính xác 0.1s trên footage CCTV thật (UCF-Crime). Không chọn bộ khác thay thế được khi muốn đo khả năng định vị hành động trên camera an ninh thực tế (mờ, góc rộng, video dài).",
+      "<b>UCVL:</b> Mở rộng UCA + nhãn UCF-Crime thành 16,990 cặp QA cho 6 tác vụ, giúp kiểm chứng hiệu quả của <i>domain fine-tuning</i> so với zero-shot Video-LLM khổng lồ."
+    ],
+    methods:[
+      {
+        name:"MMN (AAAI 2022 · arXiv:2109.04872) — Temporal Grounding bằng Metric Learning",
+        sota:"4.66 R@1@0.5 trên UCA (ActivityNet: 48.59)",
+        pipe:[
+          ["C3D clip features (4,096-d)","frozen"],
+          ["2D Moment Map (N×N) + Conv2D","train"],
+          ["Joint 256-d (IoU + Contrastive)","train"],
+          ["DistilBERT (Query)","frozen"],
+          ["s_IoU × s_match","loss"]
+        ],
+        pros:"2 tháp tách biệt không fusion nặng (10 GPU-h trên ActivityNet vs 36h của 2D-TAN); thêm negative từ video khác giúp tăng giám sát; đứng đầu UCA ở IoU 0.3 (8.68) và 0.5 (4.66).",
+        cons:"Trên CCTV thật UCA vẫn cực thấp (4.66 vs 48.59 trên ActivityNet); đa số negative khác video quá dễ; siêu tham số chỉnh tay ít lần."
+      },
+      {
+        name:"SwinBERT / CoCap & LLaVA-OneVision 7B Fine-tuned (Slide 10–11)",
+        sota:"SwinBERT 25.29 CIDEr (UCA) · LLaVA-OV 7B FT 63.8 (UCVL)",
+        pipe:[
+          ["32 frames CCTV","data"],
+          ["LLaVA-OneVision 7B","train"],
+          ["1h trên 4× H800","other"],
+          ["6 tác vụ QA + Grounding (50.5)","loss"]
+        ],
+        pros:"Chỉ 1 giờ fine-tuning 7B trên UCVL đã thắng InternVL2 40B zero-shot (tổng 63.8 vs 57.8; grounding 50.5 vs 13.7). Caption từ SwinBERT nâng TEVAD trên UCF-Crime từ 83.1% lên 85.3% AUC.",
+        cons:"Mô tả bất thường của 7B FT vẫn thua 40B (54.8 vs 72.9); câu trả lời mở trên UCVL do GPT-4o viết và chấm."
+      }
+    ]
+  },
+  {
+    id:"B", title:"Nhóm B · Hỏi đáp giao thông ven đường (TUMTraf VideoQA, SUTD-TrafficQA)",
+    why:[
+      "<b>TUMTraf VideoQA (ICML 2025):</b> Một trong hai bộ video-language quay mới hoàn toàn từ <i>camera cố định ven đường</i> (2 năm, đô thị–cao tốc). Điểm đắt giá là tuple <code>(c, f, x, y)</code> cho phép trỏ đích danh đối tượng tại thời điểm <code>f</code> mà không cần cắt ảnh.",
+      "<b>SUTD-TrafficQA (CVPR 2021):</b> Chuẩn đánh giá 6 kiểu suy luận giao thông (<i>attribution, counterfactual, forecasting, reverse, introspection, basic</i>) với 62,535 câu hỏi."
+    ],
+    methods:[
+      {
+        name:"TUMTraffic-Qwen 7B (ICML 2025 · arXiv:2502.02449)",
+        sota:"81.95% MCQ (best zero-shot 56.36%) · BLEU-4 37.83",
+        pipe:[
+          ["101 frames (100 đoạn)","data"],
+          ["SigLIP 384×384","frozen"],
+          ["Token Sampler (4 chiến lược)","other"],
+          ["MLP Projector (Stage 1)","train"],
+          ["Qwen2 7B + Tuple (c,f,x,y)","train"],
+          ["QA / Grounding / Caption","loss"]
+        ],
+        pros:"Một mô hình xử lý cả 3 tác vụ nhờ định dạng tuple; fine-tune kéo sai số grounding từ 0.69 xuống 0.24 và MCQ lên 81.95%.",
+        cons:"Gộp đa phân giải giúp QA/caption nhưng hại grounding; token pruning (giữ 25% token khác keyframe) có thể xóa mất thông tin chuyển động."
+      },
+      {
+        name:"Tem-adapter (ICCV 2023 · arXiv:2308.08414)",
+        sota:"46.0% trên SUTD-TrafficQA (người 95.43%)",
+        pipe:[
+          ["128 frames + Câu hỏi→Template","data"],
+          ["CLIP ViT-B/32 (ảnh + chữ)","frozen"],
+          ["Temporal Aligner + Semantic Aligner (3.62M)","train"],
+          ["Cosine + Hinge + 100×Next-Frame MSE","loss"]
+        ],
+        pros:"Cực nhẹ (chỉ train 3.62M tham số, ~8h trên 1 V100); bỏ 2 aligner tụt từ 46.0% xuống 32.3%; vượt Eclipse (37.05%).",
+        cons:"Đặc trưng CLIP trích offline cố định nên còn yếu ở các câu hỏi suy luận nhân-quả phức tạp."
+      }
+    ]
+  },
+  {
+    id:"C", title:"Nhóm C · Mô tả an toàn giao thông (WTS — AI City 2024 & 2025)",
+    why:[
+      "<b>WTS (ECCV 2024):</b> Bộ còn lại quay mới hoàn toàn (18 góc cam trên cao cố định + dashcam + kính 3D gaze) kèm ~4.9k BDD100K. Lý do chọn: chia tương tác người đi bộ–xe thành <b>5 pha</b> (<i>pre-recognition → avoidance</i>) với cặp mô tả rất chi tiết (TB 58.7 từ/pha)."
+    ],
+    methods:[
+      {
+        name:"CityLLaVA (CVPRW 2024 · arXiv:2405.03194) — Visual Prompt trên 34B",
+        sota:"33.4308 · Hạng 1 AI City 2024 Track 2",
+        pipe:[
+          ["1 frame/clip + BBox xanh lá/dương","data"],
+          ["Chọn view box lớn nhất + Full+Crop","other"],
+          ["LLaVA-1.6-34B (60 blocks)","frozen"],
+          ["+12 Block Expansion","train"],
+          ["Caption xe trước → người sau","loss"]
+        ],
+        pros:"Vẽ box trực tiếp + ghép ảnh toàn cảnh & crop tăng điểm rõ rệt (34.12 vs 32.72); Block Expansion thắng LoRA r=256 (33.43 vs 32.15).",
+        cons:"Chỉ dùng 1 frame/clip nên mất động học thời gian; rất nặng (7.8h trên 8× A100-80G, tốn 22.6 GB VRAM ở INT4)."
+      },
+      {
+        name:"TrafficVLM (CVPRW 2024 · arXiv:2404.09275) — Dense Captioning 1 GPU",
+        sota:"32.3006 · Hạng 3 AI City 2024 Track 2 (val 34.74)",
+        pipe:[
+          ["100 frames @ 3 fps (sub-global + local crop)","data"],
+          ["CLIP ViT-L/14","frozen"],
+          ["Temporal ViT + Condition (xe/người)","train"],
+          ["T5-Base (Vid2Seq)","train"],
+          ["100 Time Tokens + 5 Phase Captions","loss"]
+        ],
+        pros:"Train chỉ ~8h trên 1 GPU RTX 3060; tự dự đoán biên 5 pha bằng time tokens mà không cần mốc pha đầu vào.",
+        cons:"Cần sẵn bounding box để cắt vùng sub-global & local; AI City 2025 chuyển sang Caption+QA với TrafficInternVL‡ (60.04)."
+      }
+    ]
+  },
+  {
+    id:"D", title:"Nhóm D · Hiểu & giải thích bất thường (HAWK, CUVA, VAD-Instruct50k)",
+    why:[
+      "<b>HAWK (NeurIPS 2024):</b> Gom >8,000 video từ 7 bộ anomaly để train/test mô tả & QA đa miền.",
+      "<b>CUVA (CVPR 2024):</b> Bộ gán nhãn thủ công (>20 người, ~150h) duy nhất đào sâu chuỗi nhân-quả <b>What – Why – How</b> (nguyên nhân có thể đi trước bất thường 7 giây).",
+      "<b>VAD-Instruct50k (2024):</b> Giải bài toán chi phí gán nhãn bằng cách để người dùng chỉ click <b>1 frame/sự kiện</b> rồi để detector + LLM mở rộng thành 51,567 instruction."
+    ],
+    methods:[
+      {
+        name:"HAWK (NeurIPS 2024 · arXiv:2405.16886) — Nhánh Motion Optical Flow",
+        sota:"0.270 BLEU-1 (vượt 5 Video-LLM 0.132)",
+        pipe:[
+          ["RGB + Optical Flow Masked Frames (Farnebäck)","data"],
+          ["2× EVA-CLIP + Video Q-Former","frozen"],
+          ["Projector Pv & Pm","train"],
+          ["LLaMA-2","other"],
+          ["LVL + LMV + LML (verbs/entities)","loss"]
+        ],
+        pros:"Tách riêng nhánh chỉ nhìn chuyển động (vùng tĩnh tối đen); bỏ nhánh motion khiến BLEU-4 tụt từ 0.043 xuống 0.034‡.",
+        cons:"Chất lượng tuyệt đối còn thấp (BLEU-4 0.043); text tham chiếu do GPT-4 sinh; không định vị mốc thời gian."
+      },
+      {
+        name:"VADER (WACV 2026 · arXiv:2511.07299) — Relation Tokens & CAES",
+        sota:"66.30 Cause MMEval (CUVA) · 0.324 BLEU-1 (HAWK)",
+        pipe:[
+          ["Untrimmed Video → CLIP Scorer","frozen"],
+          ["CAES Sampling (trước-trong-sau, ≤64f)","other"],
+          ["EGTR Scene Graph → CORE Relation Tokens","train"],
+          ["LLM + LoRA","train"],
+          ["Description / Cause / Effect","loss"]
+        ],
+        pros:"Học biến đổi quan hệ đối tượng qua các keyframe liên tiếp (triplet loss); CAES thắng lấy mẫu đều (0.668 vs 0.594).",
+        cons:"Phụ thuộc chất lượng scorer và scene graph upstream; thiên về sự kiện có chuyển động mạnh quanh đối tượng."
+      },
+      {
+        name:"Holmes-VAD (arXiv:2406.12235) — Detect trước, LLM giải thích sau",
+        sota:"89.51 UCF AUC · 90.67 XD AP · 86.0% human rating",
+        pipe:[
+          ["Untrimmed Video + 1-frame Clicks (train)","data"],
+          ["LanguageBind ViT-L/14","frozen"],
+          ["UR-DMU Temporal Sampler (>0.8)","train"],
+          ["2-layer MLP + Vicuna LoRA","train"],
+          ["Score/frame + Giải thích bất thường","loss"]
+        ],
+        pros:"Sampler lọc frame đẩy tốc độ từ 32.82s xuống 4.24s/video và nâng XD-Violence AP từ 67.25 lên 90.67.",
+        cons:"Cần nhãn click 1 frame khi train (bỏ click tụt còn 84.96 AP / 84.61 AUC) nên không so ngang với video-level thuần."
+      }
+    ]
+  },
+  {
+    id:"E", title:"Nhóm E · Phát hiện bất thường giám sát yếu (UCF-Crime, XD-Violence)",
+    why:[
+      "<b>UCF-Crime (CVPR 2018):</b> 1,900 video (128h) <b>100% CCTV thật</b>, chỉ gắn nhãn mức video lúc train (950 abn / 950 norm). Đây là nguồn footage gốc của hầu hết các bộ ngôn ngữ CCTV (UCA, UCVL, ForeSeaQA, VAD-Instruct50k).",
+      "<b>XD-Violence (ECCV 2020):</b> 4,754 video (217h) có thêm kênh âm thanh, kiểm chứng phát hiện bạo lực quy mô lớn (dù nguồn chủ yếu là phim & web)."
+    ],
+    methods:[
+      {
+        name:"π-VAD (CVPR 2025 · arXiv:2505.13123) — 5 Teachers lúc train, RGB lúc test",
+        sota:"90.33 AUC UCF-Crime (dẫn đầu video-level) · 30.51 FPS",
+        pipe:[
+          ["RGB 16-frame I3D Snippets","frozen"],
+          ["5 Teachers: Pose/Depth/SAM/Flow/Text (train only)","frozen"],
+          ["PMG + CMI Pseudo-modal Fusion","train"],
+          ["Student MIL + UR-DMU Teacher","loss"]
+        ],
+        pros:"Khi suy luận vứt sạch 5 teacher nặng (chỉ 19.88 vs 2,561 GFLOPs), chạy real-time 30.51 FPS bằng RGB thuần.",
+        cons:"Trên XD-Violence đạt 85.37 AP (thua LEC-VAD & DSANet); không phân loại được tên lớp bất thường."
+      },
+      {
+        name:"LEC-VAD (ICML 2025 · arXiv:2506.13095) — Gaussian Prior toàn sự kiện",
+        sota:"89.97 AUC / 88.47 AP · Best Class mAP: 13.56 (UCF) / 35.14 (XD)",
+        pipe:[
+          ["CLIP / I3D / C3D Snippets + Class Texts","frozen"],
+          ["Windowed Transformer + Similarity GCN","train"],
+          ["Prototype Memory (0.99) + Gaussian Mixture Prior","train"],
+          ["Class-agnostic + Class-aware MIL","loss"]
+        ],
+        pros:"Giải quyết nhược điểm MIL chỉ bắt đỉnh sự kiện; cân bằng nhất trên cả 2 bộ và đạt Class-wise mAP cao nhất.",
+        cons:"Vẫn còn Class mAP dưới 14% trên UCF-Crime; cần 4 siêu tham số và NMS/ngưỡng khi test; danh sách lớp cố định."
+      },
+      {
+        name:"VadCLIP (AAAI 2024) & DSANet (AAAI 2026)",
+        sota:"DSANet 86.95 AP (CLIP trên XD) · VadCLIP 88.02 AUC (UCF)",
+        pipe:[
+          ["CLIP ViT-B/16 Frame Features","frozen"],
+          ["Local Transformer + Dual GCN + Text Adapters","train"],
+          ["SG-NM (16 normal patterns, train only) + DCSA","train"],
+          ["Frame Score × Class Map","loss"]
+        ],
+        pros:"DSANet tách riêng prototype sự kiện vs nền 'normal', nâng +2.44 AP so với VadCLIP trên XD-Violence.",
+        cons:"DSANet dùng cấu hình khác nhau cho từng bộ dữ liệu và 6 hàm loss; Class mAP (13.01 / 28.87) vẫn sau LEC-VAD."
+      }
+    ]
+  },
+  {
+    id:"F", title:"Nhóm F · Tìm người theo mô tả (CUHK-PEDES, ICFG-PEDES, RSTPReid, UFine6926, PAB)",
+    why:[
+      "Nhóm 5 bộ ảnh crop người giải bài toán <i>attribute-based person retrieval</i> theo 3 phong cách mô tả tiến hóa dần: câu ngắn về trang phục (<b>CUHK-PEDES</b> 23.5 từ, <b>ICFG-PEDES</b> 37.2 từ, <b>RSTPReid</b> 15 cam) → đoạn văn cực chi tiết (<b>UFine6926</b> 80.8 từ) → mô tả <b>hành động + ngoại hình</b> với cặp bình thường/bất thường (<b>PAB</b>)."
+    ],
+    methods:[
+      {
+        name:"RDE (CVPR 2024 · arXiv:2308.09911) — Baseline khuyến nghị cho Text-to-Person",
+        sota:"67.68 R@1 ICFG-PEDES · 75.94 CUHK · 65.35 RSTPReid",
+        pipe:[
+          ["Ảnh 384×128 + Text (có cặp nhiễu)","data"],
+          ["CLIP ViT-B/16","train"],
+          ["BGE (global) + TSE (top 30% tokens)","train"],
+          ["CCD (2-GMM lọc cặp sạch) + TAL Loss","loss"]
+        ],
+        pros:"Chống nhiễu cặp gán sai (giữ 71.33 R@1 khi 50% cặp bị trộn); peer-reviewed, code mở; lúc test chỉ tính trung bình 2 cosine (Sb+St)/2.",
+        cons:"Thí nghiệm nhiễu là giả lập trộn nhãn; chưa có bảng kiểm thử cross-dataset."
+      },
+      {
+        name:"IRRA (CVPR 2023), ROGLE (2026), RaSa (IJCAI 2023) & CFAM (CVPR 2024)",
+        sota:"ROGLE 76.93 (CUHK) · RaSa 66.90 (RSTP) · CFAM 88.51 (UFine)",
+        pipe:[
+          ["CLIP B/16 (IRRA/ROGLE/CFAM) hoặc ALBEF (RaSa)","train"],
+          ["Căn chỉnh cục bộ (IRR / spaCy+SAM / 16-query / Cross-Enc)","train"],
+          ["Cosine (IRRA/ROGLE/CFAM) hoặc Re-rank top 128 (RaSa)","loss"]
+        ],
+        pros:"Trung bình 3 bộ cổ điển của RDE (69.66), ROGLE (69.70) và RaSa (69.56) sát nhau trong 0.14 điểm. ROGLE khớp tự động cụm từ–vùng SAM không cần nhãn.",
+        cons:"RaSa chạy cross-encoder 128 lần/query (chậm) và transfer từ CUHK sang ICFG tụt từ 65.28 xuống 50.59; ROGLE chỉ hỗ trợ tiếng Anh."
+      },
+      {
+        name:"CMP (arXiv:2411.17776) trên PAB — Pose phân biệt Ngã vs Nhảy",
+        sota:"84.93 R@1 trên PAB (OOD UCC: 55.23)",
+        pipe:[
+          ["Ảnh + OpenPose Map + Caption hành động","data"],
+          ["Swin-B + BERT (1–6) + Pose Conv","train"],
+          ["Pose-aware Cross-Attention + BERT (7–12)","train"],
+          ["ITC + ITM + MLM (Hard-neg cùng người khác hành động)","loss"]
+        ],
+        pros:"Đưa khung xương OpenPose và hard-negative cùng người nhưng trái hành động vào học, giải quyết trường hợp cùng trang phục nhưng khác hành vi.",
+        cons:"Tập train là 1M ảnh diffusion tổng hợp; sang frame CCTV thật của UCF-Crime (UCC) giảm còn 55.23 R@1."
+      }
+    ]
+  },
+  {
+    id:"G", title:"Nhóm G · Phương tiện, Đa camera & Điều tra Forensic (CityFlow-NL, MTMMC, ARGOS, ForeSeaQA, MEVA)",
+    why:[
+      "<b>CityFlow-NL:</b> Mạng lưới có ngôn ngữ lớn nhất (40 cam giao thông, 3,028 track xe).",
+      "<b>MTMMC &amp; ARGOS:</b> Đo giới hạn tracking 16 cam RGB+Thermal (<code>IDF1 43.5</code>) và chứng minh vai trò suy luận đồ thị camera (<code>80.6% → 31.0%</code> nếu thiếu kiểm tra thời gian đi bộ).",
+      "<b>ForeSeaQA:</b> Sát nhất nghiệp vụ điều tra forensic (nhập ảnh đối tượng + câu hỏi → trả về nhiều khoảng thời gian đáp án trên CCTV dài).",
+      "<b>MEVA:</b> Kho đa camera lớn nhất (9,303h thu thập, 38 cam + 2 drone) cho 37 hoạt động cố định."
+    ],
+    methods:[
+      {
+        name:"ForeSea (arXiv:2603.22872) — Track → Index → Retrieve → Video-LLM",
+        sota:"66.0% acc · 13.6 tIoU trên ForeSeaQA (2.6s vs 3.8s)",
+        pipe:[
+          ["CCTV dài","data"],
+          ["YOLO + ByteTrack (cắt clip người)","other"],
+          ["Multimodal Encoder (VISTA) → Index","frozen"],
+          ["Top-3 Clips (vẽ box + timestamp)","other"],
+          ["VideoLLaMA3-7B → Đáp án + Time Spans","frozen"]
+        ],
+        pros:"Không cần train thêm; thắng rõ ở truy vấn ảnh+chữ (65.4% vs 61.6% chạy LLM toàn video) và nhanh hơn 31%. Khớp 100% kiến trúc MVP 1.",
+        cons:"Chỉ index các sự kiện gắn với người được track; Temporal IoU toàn ngành mới quanh 13–14."
+      },
+      {
+        name:"ARGOS Agent (arXiv:2604.12762) — 4 Vai trò LLM &amp; 8 Công cụ",
+        sota:"0.590 TWS (88.2% Top-1) Track 3 với GPT-5.2",
+        pipe:[
+          ["Nhân chứng mô phỏng + 1,273 người (24 attrs) + Camera Graph","data"],
+          ["Analyst → Planner → Interviewer → Interpreter (≤20 lượt)","frozen"],
+          ["8 Tools (nổi bật: check_temporal)","other"],
+          ["Dự đoán danh tính / vị trí / thời gian","loss"]
+        ],
+        pros:"Kiểm chứng vai trò quyết định của công cụ lọc không-thời gian: thiếu <code>check_temporal</code> Top-1 rơi từ 80.6% → 31.0%, thiếu hết tool rơi còn 11.4%.",
+        cons:"Agent chỉ làm việc trên bảng 24 thuộc tính đã trích sẵn, không đọc pixel video; nhân chứng giả lập."
+      },
+      {
+        name:"Gabriella (2020) &amp; Argus++ (2021) trên MEVA",
+        sota:"Argus++ 0.1635 nAUDC (cơ sở lạ: 0.3330) · Gabriella ~45 FPS",
+        pipe:[
+          ["38 Cam Streams","data"],
+          ["Mask R-CNN + Tracker → Cubes 64f (Argus++) / I3D Seg Tubelets (Gabriella)","other"],
+          ["Lọc ~70% nền → R(2+1)D + X3D + TRM","train"],
+          ["37 Hoạt động + BBox + Span","loss"]
+        ],
+        pros:"Argus++ lọc ~70% khối nền và ghép 3 classifier đạt 0.1635 nAUDC; Gabriella không cần detector và chạy ~45 FPS trên MEVA.",
+        cons:"Danh sách 37 lớp đóng, không nhận free-text; chuyển sang cơ sở camera mới sai số tăng gấp đôi (0.3330)."
+      }
+    ]
+  },
+  {
+    id:"J", title:"Nhóm J · Temporal Grounding tổng quát (TimeLens2-93K &amp; 7 Benchmarks)",
+    why:[
+      "<b>TimeLens2-93K (arXiv:2607.17423):</b> Giải quyết nút thắt thiếu dữ liệu gán mốc thời gian bằng <b>pipeline 6 bước hoàn toàn tự động</b> (không cần người gán): Qwen3-VL 235B caption clip → Kimi-K2.5 viết query → Qwen3-VL 30B &amp; TimeLens-8B định vị độc lập → giữ khi <code>set IoU &gt; 0.9</code> &amp; <code>cosine ≥ 0.5</code> → tinh chỉnh biên ±3s → còn 93,232 queries / 23,793 video.",
+      "Đóng vai trò mô hình Temporal Grounding mạnh nhất hiện nay trên 7 benchmark tổng quát (Charades, ActivityNet, QVHighlights, VUE-TR, VUE-TR-V2, MomentSeeker, Ego4D-NLQ), đồng thời là ứng viên hàng đầu cần kiểm thử lên CCTV thật (UCA)."
+    ],
+    methods:[
+      {
+        name:"TimeLens2 (2B / 4B / 8B · arXiv:2607.17423) — SFT + GRPO với Wasserstein Reward",
+        sota:"48.0 mean mIoU trên 7 benchmarks (4B: 47.7 > Qwen3.5-397B: 40.2)",
+        pipe:[
+          ["1–4 fps Frames (≤2,048 frames) + Query","data"],
+          ["Qwen3-VL Vision Encoder","frozen"],
+          ["Qwen3-VL 2B/4B/8B LLM (Stage 1 SFT → Stage 2 GRPO)","train"],
+          ["Reward: Set IoU + Temporal Wasserstein","loss"]
+        ],
+        pros:"Trả về một hoặc nhiều khoảng [start, end]; phần thưởng Wasserstein phân biệt được dự đoán 'gần đúng' với 'lệch xa'; tăng +28 đến +33.7 mIoU trên video dài VUE-TR.",
+        cons:"Chưa hề test trên CCTV; 2,048 frames ở 1 fps chỉ chứa ~34 phút; không có nhãn từ chối 'không có trong video'; bỏ tới 7/8 nhãn thô khi tạo dữ liệu."
+      }
+    ]
+  }
+];
+
+function badgeHtml(val) {
+  if (val === "Có") return `<span class="badge b-yes">Có</span>`;
+  if (val === "Không") return `<span class="badge b-no">Không</span>`;
+  return `<span class="badge b-part">${val}</span>`;
+}
+
+// Render datasets table
+const tbody = document.querySelector("#datasetTable tbody");
+const mbody = document.querySelector("#matrixTable tbody");
+
+function renderTables() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const grp = document.getElementById("groupSelect").value;
+  const activePills = [...document.querySelectorAll(".pill-btn.active")].map(b => b.dataset.filter);
+
+  const filtered = DATASETS.filter(d => {
+    if (grp !== "ALL" && d.grp !== grp) return false;
+    if (activePills.includes("cctv") && !d.cctv) return false;
+    if (activePills.includes("multicam") && !d.multi) return false;
+    if (activePills.includes("moment") && !d.moment) return false;
+    if (q) {
+      const hay = `${d.name} ${d.grp} ${d.arxiv} ${d.cam} ${d.size} ${d.lang} ${d.loc} ${d.sota} ${d.lim}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td><b>${d.name}</b><br><span style="font-size:11.5px;color:var(--muted)">${d.arxiv}</span></td>
+      <td><span class="badge b-grp">Nhóm ${d.grp}</span></td>
+      <td>${d.cam}</td>
+      <td>${d.size}</td>
+      <td>${d.lang}</td>
+      <td>${d.loc}</td>
+      <td><b style="color:var(--mint)">${d.sota}</b></td>
+      <td>${d.lim}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("rowCount").textContent = `Hiển thị ${filtered.length} / ${DATASETS.length}`;
+}
+
+mbody.innerHTML = DATASETS.map(d => `
+  <tr>
+    <td><b>${d.name}</b> <span class="badge b-grp">${d.grp}</span></td>
+    <td>${badgeHtml(d.m[0])}</td>
+    <td>${badgeHtml(d.m[1])}</td>
+    <td>${badgeHtml(d.m[2])}</td>
+    <td>${badgeHtml(d.m[3])}</td>
+    <td>${badgeHtml(d.m[4])}</td>
+    <td>${badgeHtml(d.m[5])}</td>
+    <td>${badgeHtml(d.m[6])}</td>
+  </tr>
+`).join("");
+
+document.getElementById("searchInput").addEventListener("input", renderTables);
+document.getElementById("groupSelect").addEventListener("change", renderTables);
+document.querySelectorAll(".pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("active");
+    renderTables();
+  });
+});
+renderTables();
+
+// Render method panels
+const panelsEl = document.getElementById("methodPanels");
+panelsEl.innerHTML = GROUPS_CONTENT.map((g, idx) => `
+  <div class="group-panel ${idx === 0 ? "active" : ""}" data-panel="${g.id}">
+    <div class="why-box">
+      <h3>${g.title} — Tại sao chọn bộ dữ liệu này?</h3>
+      <ul>${g.why.map(w => `<li>${w}</li>`).join("")}</ul>
+    </div>
+    ${g.methods.map(m => `
+      <div class="method-card">
+        <div class="method-head">
+          <div class="method-title">${m.name}</div>
+          <div class="sota-pill">${m.sota}</div>
+        </div>
+        <div class="pipe">
+          ${m.pipe.map((n, i) => `<span class="node ${n[1]}">${n[0]}</span>${i < m.pipe.length - 1 ? '<span class="arr">→</span>' : ''}`).join("")}
+        </div>
+        <div class="pros-cons">
+          <div class="pros"><b>Điểm mạnh &amp; cơ chế:</b> ${m.pros}</div>
+          <div class="cons"><b>Hạn chế &amp; đánh đổi:</b> ${m.cons}</div>
+        </div>
+      </div>
+    `).join("")}
+  </div>
+`).join("");
+
+document.querySelectorAll("#groupTabs .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#groupTabs .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".group-panel").forEach(p => {
+      p.classList.toggle("active", target === "ALL_TABS" || p.dataset.panel === target);
+    });
+  });
+});
+</script>
+</body>
+</html>

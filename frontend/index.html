@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camera Object Timeline & Retrieval — MVP 1</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Camera Object Timeline &amp; Retrieval</h1>
+      <span class="badge">MVP 1 · YOLO + ByteTrack + PTS</span>
+    </div>
+    <div id="healthBanner" class="health-banner">Đang kiểm tra hệ thống...</div>
+  </header>
+
+  <main class="layout">
+    <!-- Vùng 1: Video Upload, Danh sách & Processing -->
+    <section class="panel panel-left">
+      <h2>1. Video &amp; Xử lý</h2>
+
+      <form id="uploadForm" class="upload-box">
+        <label class="file-label" for="videoFile">Chọn file MP4 camera</label>
+        <input id="videoFile" type="file" accept=".mp4,video/mp4" required />
+        <button id="uploadBtn" type="submit" class="btn btn-primary">Tải lên MP4</button>
+      </form>
+      <div id="uploadMsg" class="status-msg"></div>
+
+      <div class="section-header">
+        <h3>Danh sách Video</h3>
+        <button id="refreshVideosBtn" type="button" class="btn btn-ghost btn-sm">Làm mới</button>
+      </div>
+      <div id="videoList" class="video-list"></div>
+
+      <div class="run-panel" id="runPanel" hidden>
+        <h3>Trạng thái Job</h3>
+        <div class="run-controls">
+          <button id="processBtn" type="button" class="btn btn-accent">Process Video</button>
+          <button id="retryBtn" type="button" class="btn btn-ghost" hidden>Retry</button>
+        </div>
+        <div class="run-meta" id="runMeta"></div>
+      </div>
+    </section>
+
+    <!-- Vùng 2: Video Player, BBox Overlay & Timeline -->
+    <section class="panel panel-center">
+      <div class="section-header">
+        <h2>2. Trình phát &amp; Bounding Box Overlay</h2>
+        <div class="player-controls-inline">
+          <label class="overlay-toggle">
+            <input id="showAllOverlay" type="checkbox" checked />
+            <span>Hiện tất cả đối tượng cùng lúc</span>
+          </label>
+          <span id="playerTimestamp" class="mono">00:00.000</span>
+        </div>
+      </div>
+
+      <div class="player-stage">
+        <video id="videoPlayer" controls preload="metadata"></video>
+        <canvas id="bboxCanvas"></canvas>
+      </div>
+
+      <div class="timeline-card">
+        <div class="timeline-header">
+          <span>Timeline đối tượng xuất hiện (click đoạn màu để nhảy tới)</span>
+          <span id="timelineHint" class="muted"></span>
+        </div>
+        <div id="timelineBar" class="timeline-bar"></div>
+      </div>
+
+      <div class="notice-box">
+        <strong>Lưu ý MVP 1:</strong> Hệ thống chỉ hiển thị đối tượng được phát hiện (class, confidence)
+        và track ID cục bộ theo từng lần chạy — chưa suy luận ngữ nghĩa sự kiện hay nhận dạng danh tính qua che khuất.
+      </div>
+    </section>
+
+    <!-- Vùng 3: Bộ lọc, Bảng Tracks & Export -->
+    <section class="panel panel-right">
+      <div class="section-header">
+        <h2>3. Truy vấn Tracks</h2>
+        <div class="export-group">
+          <button id="exportJsonBtn" type="button" class="btn btn-ghost btn-sm" disabled>Export JSON</button>
+          <button id="exportCsvBtn" type="button" class="btn btn-ghost btn-sm" disabled>Export CSV</button>
+        </div>
+      </div>
+
+      <form id="filterForm" class="filter-form">
+        <div class="field">
+          <label for="filterClass">Class</label>
+          <select id="filterClass">
+            <option value="">Tất cả class</option>
+            <option value="person">person</option>
+            <option value="car">car</option>
+            <option value="truck">truck</option>
+            <option value="bus">bus</option>
+            <option value="motorcycle">motorcycle</option>
+            <option value="bicycle">bicycle</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="filterFromSec">Từ (giây)</label>
+            <input id="filterFromSec" type="number" min="0" step="0.5" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="filterToSec">Đến (giây)</label>
+            <input id="filterToSec" type="number" min="0" step="0.5" placeholder="Cuối" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="filterRunId">Run ID (mặc định: run hoàn tất mới nhất)</label>
+          <input id="filterRunId" type="text" placeholder="Để trống = run mới nhất" />
+        </div>
+        <button type="submit" class="btn btn-primary">Tìm tracks</button>
+      </form>
+
+      <div id="tracksSummary" class="muted summary-line">Chưa chọn video.</div>
+      <div class="table-wrap">
+        <table class="tracks-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Class</th>
+              <th>Đầu</th>
+              <th>Cuối</th>
+              <th>Obs</th>
+              <th>Conf</th>
+            </tr>
+          </thead>
+          <tbody id="tracksTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
